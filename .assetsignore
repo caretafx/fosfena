@@ -1,0 +1,16 @@
+# Arquivos do repositório que NÃO vão para o site público
+.git
+.github
+worker
+node_modules
+livekit
+scripts
+wrangler.jsonc
+package.json
+package-lock.json
+README.md
+.wrangler
+.dev.vars
+.assetsignore
+.gitignore
+fl1.png

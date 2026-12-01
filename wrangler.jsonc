@@ -1,0 +1,28 @@
+// vfxstudio · configuração do Worker (site + API). Publicado pela Cloudflare a cada push na main.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "vfxstudio",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "404-page"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "vfxstudio",
+      // ID do banco D1 criado no painel da Cloudflare (Storage & Databases > D1). Não é segredo.
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "vars": {
+    // Quem se cadastrar com estes e-mails vira professor (papel admin).
+    "ADMIN_EMAILS": "careta@vfxstudio.com.br",
+    /* remetente de todo e-mail automático para o aluno (cadastro, senha, avisos) */
+    "EMAIL_REMETENTE": "vfxstudio <contato@vfxstudio.com.br>"
+  }
+}

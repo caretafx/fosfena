@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<script>/* atualiza sozinho: se esta página estiver velha no cache, recarrega com a versão nova (ver scripts/versao.sh) */
+window.FOS_BUILD='202611261821';(function(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===window.FOS_BUILD)return;var k='fosv-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minha conta · vfxstudio</title>
+<meta name="theme-color" content="#18191C">
+<link rel="icon" href="favicon.svg?v=3" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@400;600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="assets/fosfena.css">
+<style>
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.split{flex:1;display:grid;grid-template-columns:1fr 1fr}
+.art{background:var(--fos-roxo);padding:40px;display:flex;flex-direction:column;justify-content:space-between;gap:32px;position:relative;overflow:hidden}
+.art .big{position:absolute;right:-60px;bottom:-40px;width:min(520px,80%);opacity:.18;color:var(--fg)}
+.art blockquote{margin:0;max-width:22em;position:relative;z-index:1}
+.art .brand{position:relative;z-index:1}
+.art blockquote p{font-family:var(--f-display);font-size:clamp(26px,3vw,38px);font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.art .mao{font-size:19px;display:block;margin-top:16px;transform:rotate(-2deg);transform-origin:left}
+.side{display:flex;align-items:center;justify-content:center;padding:40px 16px}
+.card{width:min(400px,100%);display:flex;flex-direction:column;gap:22px}
+.card h1{font-size:34px}
+.card .sub{color:var(--muted)}
+form{display:flex;flex-direction:column;gap:16px}
+label{display:flex;flex-direction:column;gap:7px;font-size:14px;font-weight:500;color:var(--soft)}
+input[type=text],input[type=password]{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:15px;color:var(--fg);width:100%}
+input:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
+.row label{flex-direction:row;align-items:center;gap:8px;font-weight:400;color:var(--muted)}
+.row input{accent-color:var(--accent);width:16px;height:16px}
+.row a,.alt a{color:var(--link)}
+.row a:hover,.alt a:hover{text-decoration:underline}
+.err{color:#e8a39a;font-size:14px;min-height:1.2em}
+.alt{color:var(--muted);font-size:14.5px;border-top:1px solid var(--line);padding-top:20px}
+.note{font-size:13px;color:var(--faint);border:1px dashed var(--line);border-radius:8px;padding:10px 12px}
+@media (max-width:820px){ .split{grid-template-columns:1fr} .art{padding:24px 16px;min-height:0} .art blockquote{display:none} .art .big{display:none} }
+</style>
+<link rel="stylesheet" href="assets/fx.css?v=3">
+<link rel="stylesheet" href="assets/neon.css">
+<style>
+.art{background:linear-gradient(160deg,rgba(59,42,82,.7),rgba(40,22,70,.55))!important;border-right:1px solid rgba(236,234,228,.08)}
+.card{padding:32px;border-radius:20px}
+input[type=text],input[type=password]{background:rgba(20,21,24,.55)!important}
+@media (max-width:820px){.card{padding:22px}}
+</style>
+<style>
+.chk{flex-direction:row!important;align-items:flex-start!important;gap:10px!important;font-weight:400!important;color:var(--muted)!important;font-size:14px!important;line-height:1.45}
+.chk input{accent-color:var(--accent);width:18px;height:18px;margin-top:1px;flex:none}
+.chk a{color:var(--link);text-decoration:underline}
+.dica{font-size:12.5px;color:var(--faint);font-weight:400}
+.card{width:min(460px,100%)}
+.planos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.plano{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.plano strong{font-size:22px;font-family:var(--f-display)}
+.plano span{color:var(--muted);font-size:13.5px}
+[hidden]{display:none!important}
+.box{border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.box h2{font-size:18px}
+.ok{color:#9fd3a4}
+.info{font-size:14.5px;color:var(--soft)}
+@media (max-width:520px){.planos{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="split">
+  <aside class="art">
+    <a class="brand" href="index.html" aria-label="vfxstudio, página inicial"><img src="assets/logo.svg?v=3" alt="vfxstudio" width="152" height="34"></a>
+    <blockquote><p>Seu próximo plano está esperando no Node Graph.</p><span class="mao">falta pouco ↘</span></blockquote>
+    <svg class="big" viewBox="0 0 64 64" aria-hidden="true"><g transform="translate(32 32) rotate(-45) scale(.92) translate(-32 -32)" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M20 26 H50 V38 H20 Z"/><path d="M50 26 H55 A4 6 0 0 1 55 38 H50"/><path d="M20 26 L8 32 L20 38"/><path d="M24 32 H46" stroke-width="1.2" opacity=".55"/></g></svg>
+  </aside>
+  <main class="side">
+    <div class="card">
+      <div style="display:flex;flex-direction:column;gap:8px"><span class="eyebrow">Minha conta</span><h1 id="ola">Olá</h1><p class="sub" id="quem"></p></div>
+      <div id="termos" class="box" hidden>
+        <h2>Termos e Condições</h2>
+        <p class="info">Atualizamos os Termos. Para continuar, leia e aceite a versão nova.</p>
+        <label class="chk"><input type="checkbox" id="aceite"> <span>Li e aceito os <a href="termos.html" target="_blank" rel="noopener">Termos e Condições</a>.</span></label>
+        <button class="btn btn-primary" id="btnAceite">Aceitar</button>
+      </div>
+      <div id="assinar" class="box" hidden>
+        <span class="eyebrow">Passo 2 de 2</span>
+        <h2>Escolha seu plano</h2>
+        <div class="planos">
+          <div class="plano"><span>Mensal</span><strong>R$ 117</strong><span>por mês</span><button class="btn btn-ghost" data-plano="mensal">Assinar mensal</button></div>
+          <div class="plano"><span>Anual</span><strong>R$ 924</strong><span>por ano (R$ 77/mês)</span><button class="btn btn-primary" data-plano="anual">Assinar anual</button></div>
+        </div>
+        <p class="info">Nos 7 primeiros dias você estuda o NK101 Fundamentos do Nuke. No 8º dia, todos os cursos liberam. Se desistir nesses 7 dias, devolvemos tudo.</p>
+      </div>
+      <div id="ativa" class="box" hidden>
+        <h2 class="ok">Assinatura ativa</h2>
+        <p class="info" id="liberacao"></p>
+        <a class="btn btn-primary" href="aluno.html">Ir para as aulas</a>
+      </div>
+      <div id="suspensa" class="box" hidden>
+        <h2>Assinatura suspensa</h2>
+        <p class="info">Não recebemos o último pagamento. Escreva para contato@vfxstudio.com.br que a gente resolve.</p>
+      </div>
+      <p class="err" id="err" role="alert"></p>
+      <p class="alt"><a href="#" id="sair">Sair</a> · <a href="#" id="sairTodos">Sair de todos os aparelhos</a></p>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script src="assets/sessao.js"></script>
+<script>
+const $=id=>document.getElementById(id), err=$('err');
+const dataBR=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'long'});
+function mostrar(d){
+  if(!d){ location.replace('login.html'); return; }
+  $('ola').textContent='Olá, '+d.nome.split(' ')[0]; $('quem').textContent=d.email;
+  const ver=d.termos.precisaAceitar, st=d.assinatura.status;
+  $('termos').hidden=!ver;
+  $('assinar').hidden=ver || d.papel==='admin' || st==='ativa' || st==='suspensa';
+  $('ativa').hidden=!(d.acesso.liberado);
+  $('suspensa').hidden=st!=='suspensa';
+  if(d.acesso.liberado){
+    $('liberacao').textContent = d.papel==='admin' ? 'Você é professor: vê todos os cursos.' :
+      (d.acesso.modulos==='todos' ? 'Todos os cursos estão liberados.' : 'Agora você tem o NK101 Fundamentos do Nuke. Os outros cursos liberam em '+dataBR(d.acesso.liberaTudoEm)+'.');
+  }
+}
+FosfenaSessao.atualizar().then(mostrar);
+$('btnAceite').onclick=async()=>{
+  if(!$('aceite').checked){ err.textContent='Marque que leu e aceita os Termos.'; return; }
+  const t=await fetch('/api/termos').then(r=>r.json()).catch(()=>({versao:'1'}));
+  const r=await FosfenaSessao.chamar('/aceitar-termos',{aceiteTermos:true, termosVersao:t.versao});
+  if(r.erro){ err.textContent=r.erro; return; } err.textContent=''; mostrar(await FosfenaSessao.atualizar());
+};
+document.querySelectorAll('[data-plano]').forEach(b=>b.onclick=async()=>{
+  b.disabled=true; const r=await FosfenaSessao.chamar('/assinar',{plano:b.dataset.plano}); b.disabled=false;
+  if(r.erro){ err.textContent=r.erro; return; }
+  if(r.pagamentoUrl) location.href=r.pagamentoUrl;
+});
+$('sair').onclick=async e=>{ e.preventDefault(); await FosfenaSessao.sair(); location.href='/'; };
+$('sairTodos').onclick=async e=>{ e.preventDefault(); await FosfenaSessao.sair(true); location.href='/'; };
+</script>
+<script>window.FX={glass:'.card',glow:'.btn-ghost',tilt:'',reveal:'.card>*',words:''};</script>
+<script src="assets/fx.js?v=7" defer></script>
+<script src="assets/fluid.js?v=3" defer></script>
+</body>
+</html>

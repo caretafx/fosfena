@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <script>/* atualiza sozinho: se esta página estiver velha no cache, recarrega com a versão nova (ver scripts/versao.sh) */
-window.FOS_BUILD='202611261821';(function(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===window.FOS_BUILD)return;var k='fosv-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
+window.FOS_BUILD='202612012103';(function(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===window.FOS_BUILD)return;var k='fosv-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
 <script>/* F5 sempre volta ao topo, para as animações de entrada tocarem de novo */
 try{ if('scrollRestoration' in history) history.scrollRestoration='manual';
   const nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
@@ -13,7 +13,6 @@ addEventListener('load',()=>{ if(!location.hash) scrollTo(0,0); });</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>vfxstudio · Escola de VFX</title>
 <meta name="description" content="vfxstudio, escola de VFX em português. Curso de Nuke no ar e curso de Flame em breve. Aprenda refazendo cada plano com o footage e o script da aula.">
-<meta name="robots" content="noindex">
 <meta name="theme-color" content="#18191C">
 <link rel="icon" href="favicon.svg?v=3" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -426,8 +425,8 @@ footer .tm{display:block;width:100%;font-size:12px;color:var(--muted);opacity:.7
       <div class="row"><span>Valor</span><strong class="mono" id="ckPrice">R$ 924 por ano</strong></div>
       <div class="row"><span>Equivale a</span><strong class="mono" id="ckMonth">R$ 77/mês</strong></div>
     </div>
-    <p class="warn">As vendas ainda não estão abertas. Nesta prévia o pagamento não é feito. Você pode conhecer a área do aluno de exemplo.</p>
-    <div class="acts"><a class="btn btn-primary" href="login.html">Ver a área do aluno</a><button class="btn btn-ghost" value="close">Fechar</button></div>
+    <p class="warn">Primeiro você cria sua conta e aceita os Termos. Depois escolhe o plano e paga. As matrículas abrem em breve: quem já tiver conta é avisado por e-mail.</p>
+    <div class="acts"><a class="btn btn-primary" href="cadastro.html">Criar minha conta</a><button class="btn btn-ghost" value="close">Fechar</button></div>
   </form>
 </dialog>
 
