@@ -15,7 +15,8 @@
   async function render(){
     const el=document.getElementById('aAlu'); if(!el) return;
     el.innerHTML='<p class="q">Carregando…</p>';
-    const [a,b]=await Promise.all([FosfenaSessao.chamar('/admin/alertas'), FosfenaSessao.chamar('/admin/alunos')]);
+    const [a,b,c]=await Promise.all([FosfenaSessao.chamar('/admin/alertas'), FosfenaSessao.chamar('/admin/alunos'), FosfenaSessao.chamar('/admin/lista-espera')]);
+    const lista=(c&&c.lista)||[], PERFIL={'iniciante':'Nunca abriu o Nuke','editor-motion':'Edita vídeo ou faz motion','ja-usa-nuke':'Já usa Nuke'};
     if(a.erro||b.erro){ el.innerHTML=`<p class="q">${esc(a.erro||b.erro)}</p>`; return; }
     const novos=a.alertas.filter(x=>!x.visto).length, n=document.getElementById('aluN'); if(n){ n.hidden=!novos; n.textContent=novos; }
     el.innerHTML=`<div class="intro"><div><h1>Alunos</h1><p>Contas criadas, aceite dos Termos e assinaturas. Os alertas são só avisos para você olhar e conversar com o aluno: nada bloqueia a conta sozinho, e ter gravador ligado (repetição instantânea da placa de vídeo) não gera alerta.</p></div></div>
@@ -27,7 +28,16 @@
         ${b.alunos.length?`<table><tr><th>Aluno</th><th>Criou a conta</th><th>Termos</th><th>Assinatura</th><th></th></tr>${b.alunos.map(x=>`<tr><td>${esc(x.nome)}${x.papel==='admin'?' · <b>professor</b>':''}<br><span class="q">${esc(x.email)}</span></td><td>${dt(x.criado_em)}</td><td>${x.termos_versao?`v${esc(x.termos_versao)}<br><span class="q">${dt(x.termos_aceito_em)}</span>`:'—'}</td><td>${ST[x.status||'nenhuma']||esc(x.status)}${x.primeiro_pagamento_em?`<br><span class="q">desde ${dt(x.primeiro_pagamento_em)}</span>`:''}</td><td>${x.papel==='admin'?'':(x.status==='ativa'?`<button class="mini" data-st="suspensa" data-em="${esc(x.email)}">Suspender</button>`:`<button class="mini" data-st="ativa" data-em="${esc(x.email)}">Liberar acesso</button>`)}</td></tr>`).join('')}</table>`:'<p class="q">Ninguém criou conta ainda.</p>'}
         <p class="q" style="margin-top:10px">"Liberar acesso" é para cortesia ou bolsa, enquanto o pagamento pelo Asaas não está ligado. A contagem dos 7 dias começa no momento em que você libera.</p>
       </div>
+      <div class="alu-box"><h2>Lista de espera das aulas grátis (${lista.length})</h2>
+        ${lista.length?`<button class="mini" id="listaCsv">Baixar CSV</button><table><tr><th>Quando</th><th>Nome</th><th>Perfil</th></tr>${lista.map(x=>`<tr><td>${dt(x.criado_em)}</td><td>${esc(x.nome)}<br><span class="q">${esc(x.email)}</span></td><td>${esc(PERFIL[x.perfil]||'—')}</td></tr>`).join('')}</table>`:'<p class="q">Ninguém entrou na lista ainda.</p>'}
+        <p class="q" style="margin-top:10px">Quem se inscreveu no site para receber as 4 aulas grátis. Todos marcaram a caixa aceitando receber e-mails. O CSV serve para importar na ferramenta de e-mail.</p>
+      </div>
     </div>`;
+    const csvBt=document.getElementById('listaCsv'); if(csvBt) csvBt.onclick=()=>{
+      const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+      const linhas=[['nome','email','perfil','inscrito_em','origem'].join(',')].concat(lista.map(x=>[x.nome,x.email,x.perfil,new Date(x.criado_em).toISOString(),x.origem].map(q).join(',')));
+      const url=URL.createObjectURL(new Blob(['\ufeff'+linhas.join('\n')],{type:'text/csv'})), l=document.createElement('a');
+      l.href=url; l.download='lista-espera-vfxstudio.csv'; l.click(); setTimeout(()=>URL.revokeObjectURL(url),2000); };
     el.querySelectorAll('[data-visto]').forEach(bt=>bt.onclick=async()=>{ await FosfenaSessao.chamar('/admin/alertas/visto',{id:Number(bt.dataset.visto)}); render(); });
     el.querySelectorAll('[data-st]').forEach(bt=>bt.onclick=async()=>{
       const st=bt.dataset.st, em=bt.dataset.em;

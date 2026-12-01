@@ -11,6 +11,7 @@
    - Sessão: cookie HttpOnly + Secure + SameSite=Lax; no banco fica só o hash do token. Máx. 2 aparelhos. */
 
 const TERMOS_VERSAO = '1';
+const PERFIS_LISTA = ['iniciante', 'editor-motion', 'ja-usa-nuke'];
 const DIAS_MODULO_INICIAL = 7;
 const MODULOS_INICIAIS = ['NK101'];
 const SESSAO_DIAS = 30;
@@ -44,6 +45,11 @@ const ESQUEMA = [
   `CREATE TABLE IF NOT EXISTS assistindo (
      usuario_id INTEGER NOT NULL, aparelho TEXT NOT NULL, aula TEXT, em INTEGER NOT NULL, PRIMARY KEY (usuario_id, aparelho))`,
   `CREATE INDEX IF NOT EXISTS tentativas_chave ON tentativas(chave, em)`,
+  /* Lista de espera das 4 aulas grátis (mini-módulo "Para os ansiosos"). O consentimento fica gravado
+     com data, IP e origem, como pede a LGPD. */
+  `CREATE TABLE IF NOT EXISTS lista_espera (
+     id INTEGER PRIMARY KEY AUTOINCREMENT, nome TEXT NOT NULL, email TEXT NOT NULL UNIQUE, perfil TEXT,
+     aceita_emails INTEGER NOT NULL DEFAULT 0, origem TEXT, ip TEXT, navegador TEXT, criado_em INTEGER NOT NULL)`,
 ];
 let esquemaPronto = false;
 async function garantirEsquema(db) {
@@ -186,6 +192,21 @@ async function api(req, env, url) {
 
   if (rota === '/termos' && metodo === 'GET') return json({ versao: TERMOS_VERSAO });
 
+  if (rota === '/lista-espera' && metodo === 'POST') {
+    const nome = String(corpo.nome || '').trim().replace(/\s+/g, ' ').slice(0, 120);
+    const email = String(corpo.email || '').trim().toLowerCase();
+    const perfil = PERFIS_LISTA.includes(corpo.perfil) ? corpo.perfil : null;
+    if (await limitar(db, 'lista:' + ip(req), 10, 3600000)) return erro('Muitas tentativas. Tente de novo em 1 hora.', 429);
+    await registrarTentativa(db, 'lista:' + ip(req));
+    if (nome.length < 2) return erro('Digite seu nome.');
+    if (!emailValido(email)) return erro('E-mail inválido.');
+    if (corpo.aceitaEmails !== true) return erro('Marque a caixa para receber as aulas por e-mail.');
+    await db.prepare(`INSERT INTO lista_espera (nome, email, perfil, aceita_emails, origem, ip, navegador, criado_em) VALUES (?,?,?,?,?,?,?,?)
+        ON CONFLICT(email) DO UPDATE SET nome=excluded.nome, perfil=COALESCE(excluded.perfil, lista_espera.perfil), aceita_emails=1`)
+      .bind(nome, email, perfil, 1, String(corpo.origem || 'home').slice(0, 40), ip(req), navegador(req), agora()).run();
+    return json({ ok: true }, 201);
+  }
+
   if (rota === '/cadastro' && metodo === 'POST') {
     const nome = String(corpo.nome || '').trim().replace(/\s+/g, ' ');
     const email = String(corpo.email || '').trim().toLowerCase();
@@ -281,6 +302,10 @@ async function api(req, env, url) {
           (SELECT aceito_em FROM termos_aceites t WHERE t.usuario_id=u.id ORDER BY aceito_em DESC LIMIT 1) termos_aceito_em
         FROM usuarios u LEFT JOIN assinaturas a ON a.usuario_id=u.id ORDER BY u.criado_em DESC LIMIT 500`).all();
       return json({ alunos: r.results });
+    }
+    if (rota === '/admin/lista-espera' && metodo === 'GET') {
+      const r = await db.prepare('SELECT nome, email, perfil, aceita_emails, origem, criado_em FROM lista_espera ORDER BY criado_em DESC LIMIT 5000').all();
+      return json({ lista: r.results });
     }
     if (rota === '/admin/alertas' && metodo === 'GET') {
       const r = await db.prepare(`SELECT a.id, a.tipo, a.detalhe, a.ip, a.pais, a.navegador, a.em, a.visto, u.nome, u.email
