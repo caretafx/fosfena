@@ -2,11 +2,12 @@
 <html lang="pt-BR">
 <head>
 <script>/* atualiza sozinho: se esta página estiver velha no cache, recarrega com a versão nova (ver scripts/versao.sh) */
-window.FOS_BUILD='202611261821';(function(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===window.FOS_BUILD)return;var k='fosv-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
+window.FOS_BUILD='202612012100';(function(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===window.FOS_BUILD)return;var k='fosv-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Painel do professor · vfxstudio</title>
 <script src="assets/sessao.js"></script>
+<script src="assets/admin-alunos.js" defer></script>
 <script>FosfenaSessao.exigir('admin');</script>
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#0c0b12">
@@ -140,6 +141,7 @@ textarea:focus,.drop:focus-visible{outline:2px solid var(--ambar);outline-offset
   <div class="area" role="tablist" aria-label="Áreas do painel">
     <button type="button" role="tab" data-a="plan" aria-selected="true">Planejamento<small>organograma e aulas</small></button>
     <button type="button" role="tab" data-a="rev" aria-selected="false"><span>Revisão<em id="revN" hidden></em></span><small>arquivos, dúvidas e portfólio</small></button>
+    <button type="button" role="tab" data-a="alu" aria-selected="false"><span>Alunos<em id="aluN" hidden></em></span><small>contas, assinaturas e alertas</small></button>
   </div>
   <section id="aPlan">
   <div class="intro">
@@ -171,6 +173,7 @@ textarea:focus,.drop:focus-visible{outline:2px solid var(--ambar);outline-offset
     </div>
     <p class="store"><b>Modo prévia:</b> por enquanto, envios e dúvidas ficam no navegador em que foram feitos. Você só vê aqui o que foi enviado neste mesmo navegador, como nos testes com o login user1. Para chegar de verdade do aluno ao professor, falta um pequeno servidor. A ideia é um Worker na Cloudflare, na mesma conta da chamada, com D1 para as dúvidas e envios e R2 para os arquivos. As telas continuam as mesmas.</p>
   </section>
+  <section id="aAlu" hidden></section>
 </main>
 
 <div class="scrim" id="scrim"></div>
@@ -281,7 +284,7 @@ async function listFiles(id){
 function close(){ OPEN=null; document.getElementById('drawer').classList.remove('on'); document.getElementById('drawer').setAttribute('aria-hidden','true'); document.getElementById('scrim').classList.remove('on'); }
 document.getElementById('dClose').onclick=close; document.getElementById('scrim').onclick=close;
 addEventListener('keydown',e=>{ if(e.key==='Escape'&&OPEN) close(); });
-document.getElementById('sair').onclick=()=>{ FosfenaSessao.sair(); location.href='index.html'; };
+document.getElementById('sair').onclick=async()=>{ await FosfenaSessao.sair(); location.href='index.html'; };
 draw();
 
 /* ---------- Revisão: arquivos e dúvidas anônimas (assets/revisao.js) ---------- */
@@ -320,7 +323,7 @@ async function drawRev(part){
 }
 const segF=(id,set)=>document.querySelectorAll('#'+id+' button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b)); set(b.dataset.f); drawRev(id==='fEnv'?'env':'duv'); });
 segF('fEnv',v=>fEnv=v); segF('fDuv',v=>fDuv=v);
-function area(a){ document.querySelectorAll('.area button').forEach(b=>b.setAttribute('aria-selected',b.dataset.a===a)); document.getElementById('aPlan').hidden=a!=='plan'; document.getElementById('aRev').hidden=a!=='rev';
+function area(a){ document.querySelectorAll('.area button').forEach(b=>b.setAttribute('aria-selected',b.dataset.a===a)); document.getElementById('aPlan').hidden=a!=='plan'; document.getElementById('aRev').hidden=a!=='rev'; document.getElementById('aAlu').hidden=a!=='alu'; if(a==='alu'&&window.FosAlunos) FosAlunos.render();
   try{ localStorage.setItem('fosfena-admin-area',a); }catch(e){} if(a==='rev'){ drawRev(); if(REVSUB==='port') FosPortAdmin.render(); } }
 /* Revisão tem duas partes: arquivos e dúvidas | portfólio dos alunos (assets/portfolio-admin.js) */
 let REVSUB='arq'; try{ if(localStorage.getItem('fosfena-admin-revsub')==='port'||location.hash==='#portfolio') REVSUB='port'; }catch(e){}

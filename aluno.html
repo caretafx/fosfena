@@ -2,12 +2,13 @@
 <html lang="pt-BR">
 <head>
 <script>/* atualiza sozinho: se esta página estiver velha no cache, recarrega com a versão nova (ver scripts/versao.sh) */
-window.FOS_BUILD='202611261821';(function(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===window.FOS_BUILD)return;var k='fosv-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
+window.FOS_BUILD='202612012100';(function(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===window.FOS_BUILD)return;var k='fosv-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Área do aluno · vfxstudio</title>
 <script src="assets/sessao.js"></script>
 <script>FosfenaSessao.exigir();</script>
+<script src="assets/vigia.js" defer></script>
 <meta name="description" content="vfxstudio, escola de VFX. Prévia da área do aluno.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#18191C">
@@ -598,7 +599,9 @@ function poster(l, big){
 }
 /* Aulas em sequência: o aluno só abre uma aula depois de concluir a anterior. As aulas 01 a 04 ficam sempre liberadas; o professor vê tudo. */
 const FREE_LESSONS=['aula-1','aula-2','aula-3','aula-4'];
-function locked(l){ if(window.FosfenaSessao&&FosfenaSessao.isAdmin()) return false; if(FREE_LESSONS.includes(l.id)) return false; const i=LESSONS.findIndex(x=>x.id===l.id), prev=LESSONS[i-1]; return i>0 && prev.module.course===LESSONS[i].module.course && !P(prev.id).done; }
+/* Liberação por tempo de assinatura: nos 7 primeiros dias só o NK101 (o servidor decide quais módulos). */
+function moduleLocked(l){ return !!(l && l.module) && !!window.FosfenaSessao && !FosfenaSessao.isAdmin() && !FosfenaSessao.moduloLiberado(l.module.id); }
+function locked(l){ if(window.FosfenaSessao&&FosfenaSessao.isAdmin()) return false; if(moduleLocked(l)) return true; if(FREE_LESSONS.includes(l.id)) return false; const i=LESSONS.findIndex(x=>x.id===l.id), prev=LESSONS[i-1]; return i>0 && prev.module.course===LESSONS[i].module.course && !P(prev.id).done; }
 const LOCK_IC='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="12" height="12"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 function stateIcon(l){ const p=P(l.id); if(locked(l)) return `<span class="state lockd" aria-label="Bloqueada: conclua a aula anterior">${LOCK_IC}</span>`; if(p.done) return `<span class="state done" aria-label="Concluída">✓</span>`; if(p.pos>5) return `<span class="state prog" aria-label="Em andamento">${String(l.n).padStart(2,'0')}</span>`; return `<span class="state">${String(l.n).padStart(2,'0')}</span>`; }
 
@@ -650,7 +653,11 @@ function home(){
 let timer=null, speedIdx=0; const SPEEDS=[1,1.25,1.5,2];
 function nextBtn(l){ const next=LESSONS[LESSONS.findIndex(x=>x.id===l.id)+1]; if(!next) return '';
   return locked(next)? `<span class="btn btn-ghost nextlock" aria-disabled="true">${LOCK_IC} Conclua esta aula para liberar a próxima</span>` : `<a class="btn btn-primary" href="#${next.id}">Próxima: ${esc(next.title)} →</a>`; }
-function lockView(l){ const prev=LESSONS[LESSONS.findIndex(x=>x.id===l.id)-1];
+function lockView(l){ if(moduleLocked(l)){ const ss=FosfenaSessao.get()||{}, t=ss.acesso&&ss.acesso.liberaTudoEm;
+    return `<div class="crumbs"><a href="#inicio">Início</a><span>›</span><a href="#${l.module.id}">${l.module.code} · ${esc(l.module.title)}</a></div>
+    <div class="lockbox"><span class="lockic">${LOCK_IC}</span><h1>${l.module.code} · ${esc(l.module.title)}</h1><p>Nos 7 primeiros dias da assinatura você estuda o NK101 Fundamentos do Nuke. Este módulo libera ${t?'em '+new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'long'}):'no 8º dia'}.</p>
+    <a class="btn btn-primary" href="#NK101">Voltar ao NK101</a></div>`; }
+  const prev=LESSONS[LESSONS.findIndex(x=>x.id===l.id)-1];
   return `<div class="crumbs"><a href="#inicio">Início</a><span>›</span><a href="#${l.module.id}">${l.module.code} · ${esc(l.module.title)}</a><span>›</span><span style="color:var(--fg)">Aula ${l.n}</span></div>
   <div class="lockbox"><span class="lockic">${LOCK_IC}</span><h1>Aula ${String(l.n).padStart(2,'0')} · ${esc(l.title)}</h1><p>Esta aula abre quando você concluir a anterior. Assim o curso segue na ordem certa, um passo de cada vez.</p>
   <a class="btn btn-primary" href="#${prev.id}">Ir para a aula ${String(prev.n).padStart(2,'0')} · ${esc(prev.title)}</a></div>`; }
@@ -927,7 +934,7 @@ function bindYT(l, id, onEnd){
     pl=new YT.Player('ytp',{videoId:id, width:'100%', height:'100%', host:'https://www.youtube-nocookie.com',
       playerVars:{rel:0, modestbranding:1, playsinline:1, start:Math.ceil(start())},
       events:{ onReady:()=>{ ready=true; },
-        onStateChange:e=>{ clearInterval(tick); if(start()>0&&e.data===YT.PlayerState.PLAYING&&pl.getCurrentTime()<start()-0.1){ hold(true); pl.seekTo(start(),true); } const on=e.data===YT.PlayerState.PLAYING||e.data===YT.PlayerState.BUFFERING; window.FosFX?FosFX.off(on):(window.FosFluid&&FosFluid.pause(on)); if(e.data===YT.PlayerState.PLAYING) cinema(true,true); if(e.data===YT.PlayerState.ENDED) cinema(false);
+        onStateChange:e=>{ clearInterval(tick); if(start()>0&&e.data===YT.PlayerState.PLAYING&&pl.getCurrentTime()<start()-0.1){ hold(true); pl.seekTo(start(),true); } const on=e.data===YT.PlayerState.PLAYING||e.data===YT.PlayerState.BUFFERING; window.dispatchEvent(new CustomEvent('vfx-video',{detail:{tocando:on, aula:l.id, pausar:()=>{ try{ pl.pauseVideo(); }catch(_){} }}})); window.FosFX?FosFX.off(on):(window.FosFluid&&FosFluid.pause(on)); if(e.data===YT.PlayerState.PLAYING) cinema(true,true); if(e.data===YT.PlayerState.ENDED) cinema(false);
           if(e.data===YT.PlayerState.PLAYING&&priming){ pl.pauseVideo(); return; }
           if(e.data===YT.PlayerState.PLAYING) tick=setInterval(()=>{ if(!document.body.contains(pl.getIframe())){ clearInterval(tick); return; } p.pos=pl.getCurrentTime(); if(start()>0&&p.pos<start()-0.1){ hold(true); pl.seekTo(start(),true); } const d=pl.getDuration()||l.dur; if(p.pos/d>0.95&&!p.done) document.getElementById('done')?.click(); save(); },1000);
           if(e.data===YT.PlayerState.ENDED) onEnd(); } } }); };
@@ -1043,7 +1050,7 @@ function route(){
 }
 addEventListener('hashchange',route);
 { const ss=FosfenaSessao.get()||{}; document.getElementById('who').textContent=(ss.email||'aluno')+(ss.papel==='admin'?' · professor':''); }
-document.getElementById('sair').onclick=()=>{ FosfenaSessao.sair(); location.href='index.html'; };
+document.getElementById('sair').onclick=async()=>{ await FosfenaSessao.sair(); location.href='index.html'; };
 if(window.FosfenaSessao&&FosfenaSessao.isAdmin()) document.getElementById('navAdmin').hidden=false; /* só o admin vê o painel */
 route();
 if(window.FosPortAluno) FosPortAluno.badge();

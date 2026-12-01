@@ -2,11 +2,10 @@
 <html lang="pt-BR">
 <head>
 <script>/* atualiza sozinho: se esta página estiver velha no cache, recarrega com a versão nova (ver scripts/versao.sh) */
-window.FOS_BUILD='202611261821';(function(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===window.FOS_BUILD)return;var k='fosv-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
+window.FOS_BUILD='202612012100';(function(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===window.FOS_BUILD)return;var k='fosv-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Entrar · vfxstudio</title>
-<meta name="robots" content="noindex">
 <meta name="theme-color" content="#18191C">
 <link rel="icon" href="favicon.svg?v=3" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -58,16 +57,15 @@ input[type=text],input[type=password]{background:rgba(20,21,24,.55)!important}
   </aside>
   <main class="side">
     <div class="card">
-      <div style="display:flex;flex-direction:column;gap:8px"><span class="eyebrow">Área do aluno</span><h1>Entrar</h1><p class="sub">Use o e-mail da sua assinatura.</p></div>
+      <div style="display:flex;flex-direction:column;gap:8px"><span class="eyebrow">Área do aluno</span><h1>Entrar</h1><p class="sub">Use o e-mail da sua conta.</p></div>
       <form id="f" novalidate>
         <label>E-mail<input type="text" inputmode="email" id="email" autocomplete="username" placeholder="voce@email.com" autocapitalize="none" spellcheck="false" required></label>
         <label>Senha<input type="password" id="pw" autocomplete="current-password" placeholder="••••••••" required></label>
-        <div class="row"><label><input type="checkbox" checked> Manter conectado</label><a href="#" id="forgot">Esqueci minha senha</a></div>
+        <div class="row"><span></span><a href="#" id="forgot">Esqueci minha senha</a></div>
         <p class="err" id="err" role="alert"></p>
         <button class="btn btn-primary btn-block" type="submit">Entrar</button>
       </form>
-      <p class="note">Prévia: o login ainda não confere senha. Qualquer e-mail abre a área do aluno de exemplo. Contas de teste: user1 / user1 (aluno) e admin / admin (professor).</p>
-      <p class="alt">Ainda não é aluno? <a href="index.html#precos">Conheça os planos</a></p>
+      <p class="alt">Ainda não tem conta? <a href="cadastro.html">Criar conta</a></p>
     </div>
   </main>
 </div>
@@ -75,15 +73,19 @@ input[type=text],input[type=password]{background:rgba(20,21,24,.55)!important}
 <script src="assets/sessao.js"></script>
 <script>
 const f=document.getElementById('f'), err=document.getElementById('err');
-f.addEventListener('submit',e=>{
+const btn=f.querySelector('button[type=submit]');
+f.addEventListener('submit',async e=>{
   e.preventDefault();
   const em=document.getElementById('email').value.trim(), pw=document.getElementById('pw').value;
-  const r=FosfenaSessao.entrar(em, pw);
+  if(!em||!pw){ err.textContent='Digite seu e-mail e sua senha.'; return; }
+  btn.disabled=true; btn.textContent='Entrando…';
+  const r=await FosfenaSessao.entrar(em, pw);
+  btn.disabled=false; btn.textContent='Entrar';
   if(r.erro){ err.textContent=r.erro; return; }
   err.textContent='';
-  location.href='aluno.html';
+  const d=r.sessao; location.href=(d.papel==='admin'||(!d.termos.precisaAceitar&&d.acesso.liberado))?'aluno.html':'conta.html';
 });
-let t; document.getElementById('forgot').addEventListener('click',e=>{ e.preventDefault(); const el=document.getElementById('toast'); el.textContent='Na versão final, enviamos um link para redefinir a senha.'; el.classList.add('show'); clearTimeout(t); t=setTimeout(()=>el.classList.remove('show'),2800); });
+let t; document.getElementById('forgot').addEventListener('click',e=>{ e.preventDefault(); const el=document.getElementById('toast'); el.textContent='Escreva para careta@vfxstudio.com.br do e-mail da sua conta que a gente te ajuda a trocar a senha.'; el.classList.add('show'); clearTimeout(t); t=setTimeout(()=>el.classList.remove('show'),2800); });
 </script>
 <script>window.FX={glass:'.card',glow:'.btn-ghost',tilt:'',reveal:'.card>*',words:'.art blockquote p'};</script>
 <script src="assets/fx.js?v=7" defer></script>
