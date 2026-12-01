@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <script>/* atualiza sozinho: se esta página estiver velha no cache, recarrega com a versão nova (ver scripts/versao.sh) */
-window.FOS_BUILD='202612012100';(function(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===window.FOS_BUILD)return;var k='fosv-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
+window.FOS_BUILD='202612012103';(function(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===window.FOS_BUILD)return;var k='fosv-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Área do aluno · vfxstudio</title>
@@ -358,6 +358,7 @@ body.vpipdoc{margin:0;background:#0c0b12;color:#ECEAE4;overflow:hidden}
 body.cinema .lesson{grid-template-columns:minmax(0,1fr)}
 body.cinema .lesson>.list{display:none}
 body.cinema .player.big{max-width:min(100%,calc((100vh - 36px) * 16 / 9))}
+.player.big:fullscreen{max-width:none;width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;background:#000}.player.big:fullscreen>*:not(.vfx-marca){width:min(100vw,calc(100vh * 16 / 9))}
 body.cinema.wide .wrap{max-width:none;padding-top:14px}
 .cine-btn{white-space:nowrap}
 @media (max-width:1000px){.cine-btn{display:none}}
@@ -690,7 +691,7 @@ function lessonView(l){
         </div>
         <div class="lesson-head">
           <div style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="eyebrow" style="display:inline-flex;align-items:center;gap:8px">${EMB(l.module.course,22)}${l.module.code} · Aula ${String(l.n).padStart(2,'0')}</span><h1>${esc(l.title)}</h1></div>
-          <div class="lh-acts"><button class="btn btn-ghost cine-btn" id="cine" title="Esconde a lista de aulas para o vídeo ocupar a tela">Modo cinema</button>${yt?'<span id="wtSlot"></span>':''}<button class="btn btn-ghost done-btn ${p.done?'is-done':''}" id="done">${p.done?'✓ Concluída':'Marcar como concluída'}</button></div>
+          <div class="lh-acts"><button class="btn btn-ghost cine-btn" id="cine" title="Esconde a lista de aulas para o vídeo ocupar a tela">Modo cinema</button><button class="btn btn-ghost" id="telaCheia" title="Tela cheia (a marca d'água continua por cima)">Tela cheia</button>${yt?'<span id="wtSlot"></span>':''}<button class="btn btn-ghost done-btn ${p.done?'is-done':''}" id="done">${p.done?'✓ Concluída':'Marcar como concluída'}</button></div>
         </div>
         <div class="tabs" role="tablist">${tabs.map((t,k)=>`<button role="tab" data-t="${t[0]}" aria-selected="${k===0}">${t[0]==='prova'&&S.quiz[l.id]?`Prova · ${S.quiz[l.id].best}/${S.quiz[l.id].total}`:t[1]}</button>`).join('')}</div>
         <div id="panel" class="tabpanel"></div>
@@ -932,7 +933,7 @@ function bindYT(l, id, onEnd){
   if(start()>0) hold(true);
   const make=()=>{ if(!document.getElementById('ytp')) return;
     pl=new YT.Player('ytp',{videoId:id, width:'100%', height:'100%', host:'https://www.youtube-nocookie.com',
-      playerVars:{rel:0, modestbranding:1, playsinline:1, start:Math.ceil(start())},
+      playerVars:{rel:0, modestbranding:1, playsinline:1, fs:0, start:Math.ceil(start())},
       events:{ onReady:()=>{ ready=true; },
         onStateChange:e=>{ clearInterval(tick); if(start()>0&&e.data===YT.PlayerState.PLAYING&&pl.getCurrentTime()<start()-0.1){ hold(true); pl.seekTo(start(),true); } const on=e.data===YT.PlayerState.PLAYING||e.data===YT.PlayerState.BUFFERING; window.dispatchEvent(new CustomEvent('vfx-video',{detail:{tocando:on, aula:l.id, pausar:()=>{ try{ pl.pauseVideo(); }catch(_){} }}})); window.FosFX?FosFX.off(on):(window.FosFluid&&FosFluid.pause(on)); if(e.data===YT.PlayerState.PLAYING) cinema(true,true); if(e.data===YT.PlayerState.ENDED) cinema(false);
           if(e.data===YT.PlayerState.PLAYING&&priming){ pl.pauseVideo(); return; }
@@ -956,6 +957,8 @@ function bindLesson(l){
   const ytv=window.FosPratica&&FosPratica.ytId(FosPratica.videoFor(l.id));
   if(ytv){ const goP=()=>{ const pr=document.getElementById('prat'); if(pr) pr.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); };
     bindYT(l, ytv, goP); const cb0=document.getElementById('cine'); if(cb0) cb0.onclick=()=>cinema(!document.body.classList.contains('cinema'));
+    /* tela cheia do bloco do vídeo (e não do player do YouTube), para a marca d'água continuar visível */
+    const tc=document.getElementById('telaCheia'); if(tc){ const pb=document.querySelector('.player.big'); if(!pb||!(pb.requestFullscreen||pb.webkitRequestFullscreen)) tc.hidden=true; else tc.onclick=()=>{ if(document.fullscreenElement||document.webkitFullscreenElement){ (document.exitFullscreen||document.webkitExitFullscreen).call(document); } else { (pb.requestFullscreen||pb.webkitRequestFullscreen).call(pb); } }; }
     document.getElementById('done').onclick=()=>{ p.done=!p.done; const b=document.getElementById('done'); b.classList.toggle('is-done',p.done); b.textContent=p.done?'✓ Concluída':'Marcar como concluída'; save(); if(p.done&&window.FosGame) FosGame.award('aula:'+l.id,25,document.getElementById('done')); sidebar(); refreshList(l); if(p.done) toast(QUIZ[l.id]&&!S.quiz[l.id]?'Aula concluída! Agora faça a prova da aula.':'Aula concluída. Bom trabalho!'); };
     document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b)); panel(l,b.dataset.t); });
     panel(l,'sobre'); const pb=document.getElementById('pratBox'); if(pb) FosPratica.render(l, pb); return; }

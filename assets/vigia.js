@@ -1,5 +1,5 @@
 /* vfxstudio · proteção das aulas na área do aluno.
-   1) Marca d'água com nome, e-mail e CPF mascarado do aluno, passeando por cima do vídeo.
+   1) Marca d'água com nome, e-mail e CPF mascarado do aluno, mudando de lugar, ângulo e transparência a cada poucos segundos.
    2) Sinais para o professor analisar (nunca bloqueiam a conta):
       - a mesma conta tocando aula em outro aparelho ao mesmo tempo (o vídeo deste lado pausa, 1 vídeo por vez);
       - ferramentas de programador abertas por mais de 30 s com a aula tocando.
@@ -14,7 +14,7 @@
 
   /* ---------- marca d'água ---------- */
   const css=document.createElement('style');
-  css.textContent='.vfx-marca{position:absolute;z-index:6;pointer-events:none;user-select:none;font:500 12px/1.2 "JetBrains Mono",monospace;color:rgba(236,234,228,.38);text-shadow:0 1px 2px rgba(0,0,0,.6);white-space:nowrap;transition:left 1.2s ease,top 1.2s ease;transform:rotate(-8deg)}';
+  css.textContent='.vfx-marca{position:absolute;z-index:6;pointer-events:none;user-select:none;font:500 12px/1.2 "JetBrains Mono",monospace;color:rgb(236,234,228);opacity:.35;text-shadow:0 1px 2px rgba(0,0,0,.6);white-space:nowrap;transition:left 1.4s ease,top 1.4s ease,opacity 1.4s ease}';
   document.head.append(css);
   function marcar(){
     document.querySelectorAll('.player.big').forEach(p=>{
@@ -23,8 +23,16 @@
       const m=document.createElement('div'); m.className='vfx-marca'; m.textContent=(FosfenaSessao.get()||ss).marca||ss.email; p.append(m); mover(m);
     });
   }
-  function mover(m){ m.style.left=(5+Math.random()*55)+'%'; m.style.top=(6+Math.random()*78)+'%'; }
-  setInterval(()=>document.querySelectorAll('.vfx-marca').forEach(mover), 20000);
+  /* posição, ângulo e transparência mudam a cada 4 a 9 s, sem padrão fixo: difícil de apagar com cleanup.
+     Às vezes fica bem forte, às vezes quase some (semitransparente), nunca cobre a aula. */
+  function mover(m){
+    const r=Math.random;
+    m.style.left=(3+r()*58)+'%'; m.style.top=(5+r()*82)+'%';
+    m.style.transform='rotate('+(-14+r()*28).toFixed(1)+'deg)';
+    m.style.fontSize=(11+r()*4).toFixed(1)+'px';
+    m.style.opacity=(r()<0.3 ? 0.10+r()*0.08 : 0.28+r()*0.24).toFixed(2);
+  }
+  (function ciclo(){ document.querySelectorAll('.vfx-marca').forEach(mover); setTimeout(ciclo, 4000+Math.random()*5000); })();
   new MutationObserver(marcar).observe(document.documentElement,{childList:true,subtree:true});
   marcar();
 
