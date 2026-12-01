@@ -21,6 +21,8 @@
   ],
   "vars": {
     // Quem se cadastrar com estes e-mails vira professor (papel admin).
-    "ADMIN_EMAILS": "careta@vfxstudio.com.br"
+    "ADMIN_EMAILS": "careta@vfxstudio.com.br",
+    /* remetente de todo e-mail automático para o aluno (cadastro, senha, avisos) */
+    "EMAIL_REMETENTE": "vfxstudio <contato@vfxstudio.com.br>"
   }
 }

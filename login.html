@@ -85,7 +85,7 @@ f.addEventListener('submit',async e=>{
   err.textContent='';
   const d=r.sessao; location.href=(d.papel==='admin'||(!d.termos.precisaAceitar&&d.acesso.liberado))?'aluno.html':'conta.html';
 });
-let t; document.getElementById('forgot').addEventListener('click',e=>{ e.preventDefault(); const el=document.getElementById('toast'); el.textContent='Escreva para careta@vfxstudio.com.br do e-mail da sua conta que a gente te ajuda a trocar a senha.'; el.classList.add('show'); clearTimeout(t); t=setTimeout(()=>el.classList.remove('show'),2800); });
+let t; document.getElementById('forgot').addEventListener('click',e=>{ e.preventDefault(); const el=document.getElementById('toast'); el.textContent='Escreva para contato@vfxstudio.com.br do e-mail da sua conta que a gente te ajuda a trocar a senha.'; el.classList.add('show'); clearTimeout(t); t=setTimeout(()=>el.classList.remove('show'),2800); });
 </script>
 <script>window.FX={glass:'.card',glow:'.btn-ghost',tilt:'',reveal:'.card>*',words:'.art blockquote p'};</script>
 <script src="assets/fx.js?v=7" defer></script>
