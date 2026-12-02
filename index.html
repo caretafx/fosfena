@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <script>/* atualiza sozinho: se esta página estiver velha no cache, recarrega com a versão nova (ver scripts/versao.sh) */
-window.FOS_BUILD='202612012249';(function(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===window.FOS_BUILD)return;var k='fosv-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
+window.FOS_BUILD='202612020123';(function(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===window.FOS_BUILD)return;var k='fosv-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
 <script>/* F5 sempre volta ao topo, para as animações de entrada tocarem de novo */
 try{ if('scrollRestoration' in history) history.scrollRestoration='manual';
   const nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
@@ -320,7 +320,7 @@ footer .tm{display:block;width:100%;font-size:12px;color:var(--muted);opacity:.7
         <div class="prof">
           <div class="foto" data-foto="assets/professores/mauricio.jpg">M</div>
           <div><h3>Mauricio</h3><div class="cargo">Professor do Curso de Nuke · compositor sênior</div>
-            <p>[PREENCHER: estúdios e cargos do Mauricio, do LinkedIn]</p>
+            <p>Ensina Nuke do jeito que usa no dia a dia de produção, do primeiro node à entrega do plano.</p>
             <div class="studios" hidden></div></div>
         </div>
         <div class="prof fl">
@@ -597,6 +597,11 @@ document.querySelectorAll('[data-plan]').forEach(b=>b.addEventListener('click',(
   });
   var f=document.getElementById('listaForm'); if(!f) return;
   var box=document.getElementById('lista'), msg=document.getElementById('listaMsg');
+  function porEmail(nome,email,perfil){
+    var corpo='Quero receber as 4 aulas grátis do Curso de Nuke.\n\nNome: '+nome+'\nE-mail: '+email+'\nPerfil: '+(f.perfil.selectedOptions[0]?f.perfil.selectedOptions[0].text:'')+'\n\nAceito receber as aulas e as novidades da vfxstudio por e-mail.';
+    location.href='mailto:contato@vfxstudio.com.br?subject='+encodeURIComponent('Quero as 4 aulas grátis')+'&body='+encodeURIComponent(corpo);
+    msg.className='msg'; msg.textContent='Abrimos o seu programa de e-mail com tudo preenchido. É só enviar.';
+  }
   f.addEventListener('submit',async function(e){
     e.preventDefault(); msg.className='msg'; msg.textContent='';
     var nome=f.nome.value.trim(), email=f.email.value.trim();
@@ -607,6 +612,7 @@ document.querySelectorAll('[data-plan]').forEach(b=>b.addEventListener('click',(
     try{
       var r=await fetch('/api/lista-espera',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nome:nome,email:email,perfil:f.perfil.value||null,aceitaEmails:true,origem:new URLSearchParams(location.search).get('origem')||'home'})});
       var d=await r.json().catch(function(){return {};});
+      if(!d.ok&&!d.erro){ porEmail(nome,email,f.perfil.value); return; } /* site sem a API (versão estática): manda por e-mail */
       if(!r.ok) throw new Error(d.erro||'Não deu para salvar agora. Tente de novo em instantes.');
       box.classList.add('feito');
     }catch(err){ msg.className='msg err'; msg.textContent=err.message||'Não deu para salvar agora. Tente de novo em instantes.'; }
