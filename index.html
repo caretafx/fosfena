@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <script>/* atualiza sozinho: se esta página estiver velha no cache, recarrega com a versão nova (ver scripts/versao.sh) */
-window.FOS_BUILD='202612012103';(function(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===window.FOS_BUILD)return;var k='fosv-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
+window.FOS_BUILD='202612030000';(function(){try{fetch('version.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=(v||'').trim();if(!v||v===window.FOS_BUILD)return;var k='fosv-'+v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,'1');var u=new URL(location.href);u.searchParams.set('v',v);location.replace(u.href)}).catch(function(){})}catch(e){}})();</script>
 <script>/* F5 sempre volta ao topo, para as animações de entrada tocarem de novo */
 try{ if('scrollRestoration' in history) history.scrollRestoration='manual';
   const nav=performance.getEntriesByType&&performance.getEntriesByType('navigation')[0];
@@ -12,14 +12,55 @@ addEventListener('load',()=>{ if(!location.hash) scrollTo(0,0); });</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>vfxstudio · Escola de VFX</title>
-<meta name="description" content="vfxstudio, escola de VFX em português. Curso de Nuke no ar e curso de Flame em breve. Aprenda refazendo cada plano com o footage e o script da aula.">
+<meta name="description" content="Aprenda Nuke em português com compositores que trabalham em novelas, séries e filmes. Footage e script de cada aula, correção do professor e 4 aulas grátis para começar.">
 <meta name="theme-color" content="#18191C">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="vfxstudio">
+<meta property="og:title" content="vfxstudio · Aprenda Nuke com quem faz VFX de verdade">
+<meta property="og:description" content="Curso de Nuke em português, com o footage e o script de cada aula e correção do professor. Comece pelas 4 aulas grátis.">
+<meta property="og:url" content="https://vfxstudio.com.br/">
+<meta property="og:image" content="https://vfxstudio.com.br/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg?v=3" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@400;600&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="assets/fosfena.css">
 <style>
+/* aulas grátis (lista de espera) */
+.gratis{display:grid;grid-template-columns:1.1fr .9fr;gap:28px;align-items:start}
+.gratis .aulas{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.gratis .aulas div{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(38,40,46,.3)}
+.gratis .aulas b{font-family:var(--f-mono);font-size:13px;color:var(--accent);grid-row:span 2;padding-top:3px}
+.gratis .aulas span{color:var(--muted);font-size:15px}
+.lista{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:14px;box-shadow:0 0 0 1.5px var(--accent),0 30px 80px -30px rgba(224,168,78,.4)}
+.lista h3{font-size:22px}
+.lista label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--soft)}
+.lista input[type=text],.lista input[type=email],.lista select{font:inherit;font-size:16px;color:var(--fg);background:rgba(10,10,12,.5);border:1px solid rgba(236,234,228,.18);border-radius:10px;padding:11px 12px;width:100%}
+.lista input:focus,.lista select:focus{outline:2px solid var(--accent);outline-offset:1px}
+.lista .ok-box{flex-direction:row;align-items:flex-start;gap:10px;color:var(--muted);font-size:13.5px}
+.lista .ok-box input{margin-top:3px;accent-color:var(--accent);width:16px;height:16px;flex:none}
+.lista .fine{margin:0}
+.lista .msg{font-size:14.5px;min-height:1.2em}
+.lista .msg.err{color:#ff9b8a}
+.lista.feito form{display:none}
+.lista .feito-txt{display:none}
+.lista.feito .feito-txt{display:flex;flex-direction:column;gap:10px}
+/* professores */
+.profs{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.prof{display:grid;grid-template-columns:96px 1fr;gap:20px;align-items:start;padding:24px;border:1px solid var(--line);border-radius:16px;background:rgba(38,40,46,.3)}
+.prof .foto{width:96px;height:96px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(160deg,rgba(59,42,82,.95),rgba(24,25,28,.95));border:2px solid var(--accent);font-family:var(--f-display);font-size:34px;color:var(--accent)}
+.prof .foto img{width:100%;height:100%;object-fit:cover}
+.prof h3{font-size:22px}
+.prof.fl .foto{border-color:#7f8cff;color:#9aa6ff}.prof.fl .cargo{color:#9aa6ff}
+.prof .cargo{color:var(--accent);font-size:14px;font-weight:600;margin-top:2px}
+.prof p{color:var(--muted);margin-top:10px}
+.prof .studios{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.prof .studios span{font-size:12.5px;font-family:var(--f-mono);padding:4px 9px;border-radius:999px;border:1px solid rgba(236,234,228,.18);color:var(--soft)}
+@media (max-width:860px){.gratis,.profs{grid-template-columns:1fr}.prof{grid-template-columns:72px 1fr}.prof .foto{width:72px;height:72px;font-size:26px}}
+.plan .tag.rec{background:var(--accent);color:#18191C;font-weight:600}
 /* topo */
 .top{position:sticky;top:0;z-index:20;background:rgba(24,25,28,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top .container{display:flex;align-items:center;gap:28px;height:68px}
@@ -30,7 +71,7 @@ addEventListener('load',()=>{ if(!location.hash) scrollTo(0,0); });</script>
 /* hero */
 .hero{padding:96px 0 56px;text-align:center}
 .hero-in{display:flex;flex-direction:column;align-items:center}
-.hero h1{font-size:clamp(40px,6.4vw,80px);max-width:13em;margin-top:18px}
+.hero h1{font-size:clamp(34px,5.2vw,64px);max-width:16em;margin-top:18px}
 .hero h1 em{font-style:normal;color:var(--accent)}
 .hero .world{font-size:clamp(17px,2vw,22px);transform:rotate(-3deg);margin-top:10px;align-self:center;margin-left:min(28vw,340px)}
 .hero .lead{font-size:19px;color:var(--soft);max-width:36em;margin-top:22px}
@@ -219,20 +260,21 @@ footer .tm{display:block;width:100%;font-size:12px;color:var(--muted);opacity:.7
 </style>
 </head>
 <body>
-<div class="preview-bar">Prévia do site. As assinaturas ainda não estão abertas.</div>
+<div class="preview-bar">As matrículas ainda não abriram. <a href="#gratis" style="text-decoration:underline">Entre na lista e receba as 4 primeiras aulas grátis.</a></div>
 <header class="top">
   <div class="container">
     <a class="brand" href="#topo" aria-label="vfxstudio, início"><img src="assets/logo.svg?v=3" alt="vfxstudio" width="152" height="34"></a>
     <nav aria-label="Seções">
       <a href="#como">Como funciona</a>
       <a href="#producoes">Produções</a>
+      <a href="#professores">Professores</a>
       <a href="#modulos">Cursos</a>
       <a href="#precos">Preços</a>
       <a href="#perguntas">Perguntas</a>
     </nav>
     <div class="acts">
       <a class="btn btn-ghost" href="login.html">Entrar</a>
-      <a class="btn btn-primary" href="#precos">Assinar</a>
+      <a class="btn btn-primary" href="#gratis">Aulas grátis</a>
     </div>
   </div>
 </header>
@@ -241,12 +283,11 @@ footer .tm{display:block;width:100%;font-size:12px;color:var(--muted);opacity:.7
   <section class="hero">
     <div class="container hero-in">
       <span class="eyebrow hero-emb">Escola de VFX · <span data-emb="nk" data-s="26"></span>Nuke e <span data-emb="fl" data-s="26"></span>Flame</span>
-      <h1>A melhor comunidade de VFX da <em>América Latina</em>.</h1>
-      <span class="mao world">jajá do mundo ↗</span>
+      <h1>Aprenda Nuke com quem faz VFX para <em>novelas, séries e filmes</em> que você já viu.</h1>
       <p class="lead">Aulas em vídeo, em português, com o footage, o script e o resultado de referência de cada exercício. Você assiste, refaz no seu Nuke e envia o seu render para correção.</p>
       <div class="ctas">
-        <a class="btn btn-primary" href="#precos">Assinar a partir de R$ 77/mês</a>
-        <a class="btn btn-ghost" href="#modulos">Ver os módulos</a>
+        <a class="btn btn-primary" href="#gratis">Quero as 4 aulas grátis</a>
+        <a class="btn btn-ghost" href="#precos">Ver os planos</a>
       </div>
     </div>
   </section>
@@ -266,10 +307,29 @@ footer .tm{display:block;width:100%;font-size:12px;color:var(--muted);opacity:.7
       <div class="head"><span class="eyebrow">Produções</span><h2>Produções em que já trabalhamos</h2><p>Cinema, streaming e TV aberta. É esse o tipo de trabalho que você vai aprender a fazer.</p></div>
     </div>
     <div class="pmarquee" aria-label="Pôsteres das produções">
-      <div class="prow"><div class="ptrack" data-speed="1.56" data-hover="0.75"><figure class="pcard top" style="--i:0"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/kZtYlwXBbTYuC177PeAQXKOyCBz.jpg" referrerpolicy="no-referrer" alt="Pôster de Ben-Hur: A Série" loading="lazy"><figcaption><b>Ben-Hur: A Série</b><span>Série · 2026</span></figcaption></figure><figure class="pcard top" style="--i:1"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/AbacRmw60119iQEiDf0dfseVDuk.jpg" referrerpolicy="no-referrer" alt="Pôster de Brasil 70: A Saga do Tri" loading="lazy"><figcaption><b>Brasil 70: A Saga do Tri</b><span>Minissérie · 2026</span></figcaption></figure><figure class="pcard top" style="--i:2"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/51PSm1PXoRAhvfNc6VPHsIXmr2D.jpg" referrerpolicy="no-referrer" alt="Pôster de Guerreiros do Sol" loading="lazy"><figcaption><b>Guerreiros do Sol</b><span>Novela · 2025</span></figcaption></figure><figure class="pcard top" style="--i:3"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/fcL3OMQQfieDx1RZx50zjtuRq5.jpg" referrerpolicy="no-referrer" alt="Pôster de O Shaolin do Sertão 2" loading="lazy"><figcaption><b>O Shaolin do Sertão 2</b><span>Filme · 2026</span></figcaption></figure><figure class="pcard top" style="--i:4"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/dTCJZpYurHxPbipqDw9NVL43QG5.jpg" referrerpolicy="no-referrer" alt="Pôster de Camisas Negras" loading="lazy"><figcaption><b>Camisas Negras</b><span>Filme · 2026</span></figcaption></figure><figure class="pcard top" style="--i:5"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/sfisKhq7gMadGapvyj6T3sj4zE6.jpg" referrerpolicy="no-referrer" alt="Pôster de Verão da Lata" loading="lazy"><figcaption><b>Verão da Lata</b><span>Filme · 2026</span></figcaption></figure><figure class="pcard" style="--i:6"><img loading="lazy" decoding="async" src="https://images.justwatch.com/poster/319893685/s718/luccas-e-gi-em-dinossauros.jpg" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()" alt="Pôster de Luccas e Gi em: Dinossauros" loading="lazy"><figcaption><b>Luccas e Gi em: Dinossauros</b><span>Filme · 2024</span></figcaption></figure><figure class="pcard" style="--i:7"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/4I7zrtDSbjuaxeIz9dNCsKgsZA.jpg" referrerpolicy="no-referrer" alt="Pôster de A Dona do Pedaço" loading="lazy"><figcaption><b>A Dona do Pedaço</b><span>Novela · 2019</span></figcaption></figure><figure class="pcard" style="--i:8"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/eDiqQFhJxnuAyPjdHRpOyt59XOI.jpg" referrerpolicy="no-referrer" alt="Pôster de Segundo Sol" loading="lazy"><figcaption><b>Segundo Sol</b><span>Novela · 2018</span></figcaption></figure><figure class="pcard" style="--i:9"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/ixgnqO8xhFMb1zr8RRFsyeZ9CdD.jpg" referrerpolicy="no-referrer" alt="Pôster de Mar do Sertão" loading="lazy"><figcaption><b>Mar do Sertão</b><span>Novela · 2022</span></figcaption></figure><figure class="pcard" style="--i:10"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/hCSH5KvSqShWXhFiXr88wtJXwlO.jpg" referrerpolicy="no-referrer" alt="Pôster de Elas por Elas" loading="lazy"><figcaption><b>Elas por Elas</b><span>Novela · 2023</span></figcaption></figure><figure class="pcard" style="--i:11"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/fTWR6TfS5YADlpBxeaVjgvWFwHk.jpg" referrerpolicy="no-referrer" alt="Pôster de Tá no Ar: a TV na TV" loading="lazy"><figcaption><b>Tá no Ar: a TV na TV</b><span>Programa de humor · 2014–2019</span></figcaption></figure><figure class="pcard" style="--i:12"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/ixXtz4lS0iBQWtlFHNuosors1IE.jpg" referrerpolicy="no-referrer" alt="Pôster de Malhação: Viva a Diferença" loading="lazy"><figcaption><b>Malhação: Viva a Diferença</b><span>Novela · 2017</span></figcaption></figure><figure class="pcard" style="--i:13"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/5sWqEJSGfLq6ssXFexDAB5PdopR.jpg" referrerpolicy="no-referrer" alt="Pôster de Rei Davi" loading="lazy"><figcaption><b>Rei Davi</b><span>Minissérie · 2012</span></figcaption></figure><figure class="pcard" style="--i:14"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/d1LMDMf5fdtiYvjNCJXnOs6kH6g.jpg" referrerpolicy="no-referrer" alt="Pôster de Balacobaco" loading="lazy"><figcaption><b>Balacobaco</b><span>Novela · 2012</span></figcaption></figure><figure class="pcard" style="--i:15"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/38M0eEKfpZvtckmr3sry8UCUxHx.jpg" referrerpolicy="no-referrer" alt="Pôster de A Lei e o Crime" loading="lazy"><figcaption><b>A Lei e o Crime</b><span>Série · 2009</span></figcaption></figure><figure class="pcard" style="--i:16"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/9AL657C8Ou2u9Xh1CH2VKJU3jqN.jpg" referrerpolicy="no-referrer" alt="Pôster de Bela, a Feia" loading="lazy"><figcaption><b>Bela, a Feia</b><span>Novela · 2009</span></figcaption></figure><figure class="pcard" style="--i:17"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/74Y6IWQpjbDnCvNwbQvCJfkJY2b.jpg" referrerpolicy="no-referrer" alt="Pôster de Os Mutantes: Caminhos do Coração" loading="lazy"><figcaption><b>Os Mutantes: Caminhos do Coração</b><span>Novela · 2008</span></figcaption></figure><figure class="pcard" style="--i:18"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/xqaF54KjV9DR6aIWmNF1ADQMUht.jpg" referrerpolicy="no-referrer" alt="Pôster de Amor e Intrigas" loading="lazy"><figcaption><b>Amor e Intrigas</b><span>Novela · 2007</span></figcaption></figure><figure class="pcard" style="--i:19"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/fzbPQTchpNfeWlckxk0STVAILCx.jpg" referrerpolicy="no-referrer" alt="Pôster de Vidas Opostas" loading="lazy"><figcaption><b>Vidas Opostas</b><span>Novela · 2006</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/kZtYlwXBbTYuC177PeAQXKOyCBz.jpg" referrerpolicy="no-referrer" alt="Pôster de Ben-Hur: A Série" loading="lazy"><figcaption><b>Ben-Hur: A Série</b><span>Série · 2026</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/AbacRmw60119iQEiDf0dfseVDuk.jpg" referrerpolicy="no-referrer" alt="Pôster de Brasil 70: A Saga do Tri" loading="lazy"><figcaption><b>Brasil 70: A Saga do Tri</b><span>Minissérie · 2026</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/51PSm1PXoRAhvfNc6VPHsIXmr2D.jpg" referrerpolicy="no-referrer" alt="Pôster de Guerreiros do Sol" loading="lazy"><figcaption><b>Guerreiros do Sol</b><span>Novela · 2025</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/fcL3OMQQfieDx1RZx50zjtuRq5.jpg" referrerpolicy="no-referrer" alt="Pôster de O Shaolin do Sertão 2" loading="lazy"><figcaption><b>O Shaolin do Sertão 2</b><span>Filme · 2026</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/dTCJZpYurHxPbipqDw9NVL43QG5.jpg" referrerpolicy="no-referrer" alt="Pôster de Camisas Negras" loading="lazy"><figcaption><b>Camisas Negras</b><span>Filme · 2026</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/sfisKhq7gMadGapvyj6T3sj4zE6.jpg" referrerpolicy="no-referrer" alt="Pôster de Verão da Lata" loading="lazy"><figcaption><b>Verão da Lata</b><span>Filme · 2026</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://images.justwatch.com/poster/319893685/s718/luccas-e-gi-em-dinossauros.jpg" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()" alt="Pôster de Luccas e Gi em: Dinossauros" loading="lazy"><figcaption><b>Luccas e Gi em: Dinossauros</b><span>Filme · 2024</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/4I7zrtDSbjuaxeIz9dNCsKgsZA.jpg" referrerpolicy="no-referrer" alt="Pôster de A Dona do Pedaço" loading="lazy"><figcaption><b>A Dona do Pedaço</b><span>Novela · 2019</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/eDiqQFhJxnuAyPjdHRpOyt59XOI.jpg" referrerpolicy="no-referrer" alt="Pôster de Segundo Sol" loading="lazy"><figcaption><b>Segundo Sol</b><span>Novela · 2018</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/ixgnqO8xhFMb1zr8RRFsyeZ9CdD.jpg" referrerpolicy="no-referrer" alt="Pôster de Mar do Sertão" loading="lazy"><figcaption><b>Mar do Sertão</b><span>Novela · 2022</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/hCSH5KvSqShWXhFiXr88wtJXwlO.jpg" referrerpolicy="no-referrer" alt="Pôster de Elas por Elas" loading="lazy"><figcaption><b>Elas por Elas</b><span>Novela · 2023</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/fTWR6TfS5YADlpBxeaVjgvWFwHk.jpg" referrerpolicy="no-referrer" alt="Pôster de Tá no Ar: a TV na TV" loading="lazy"><figcaption><b>Tá no Ar: a TV na TV</b><span>Programa de humor · 2014–2019</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/ixXtz4lS0iBQWtlFHNuosors1IE.jpg" referrerpolicy="no-referrer" alt="Pôster de Malhação: Viva a Diferença" loading="lazy"><figcaption><b>Malhação: Viva a Diferença</b><span>Novela · 2017</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/5sWqEJSGfLq6ssXFexDAB5PdopR.jpg" referrerpolicy="no-referrer" alt="Pôster de Rei Davi" loading="lazy"><figcaption><b>Rei Davi</b><span>Minissérie · 2012</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/d1LMDMf5fdtiYvjNCJXnOs6kH6g.jpg" referrerpolicy="no-referrer" alt="Pôster de Balacobaco" loading="lazy"><figcaption><b>Balacobaco</b><span>Novela · 2012</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/38M0eEKfpZvtckmr3sry8UCUxHx.jpg" referrerpolicy="no-referrer" alt="Pôster de A Lei e o Crime" loading="lazy"><figcaption><b>A Lei e o Crime</b><span>Série · 2009</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/9AL657C8Ou2u9Xh1CH2VKJU3jqN.jpg" referrerpolicy="no-referrer" alt="Pôster de Bela, a Feia" loading="lazy"><figcaption><b>Bela, a Feia</b><span>Novela · 2009</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/74Y6IWQpjbDnCvNwbQvCJfkJY2b.jpg" referrerpolicy="no-referrer" alt="Pôster de Os Mutantes: Caminhos do Coração" loading="lazy"><figcaption><b>Os Mutantes: Caminhos do Coração</b><span>Novela · 2008</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/xqaF54KjV9DR6aIWmNF1ADQMUht.jpg" referrerpolicy="no-referrer" alt="Pôster de Amor e Intrigas" loading="lazy"><figcaption><b>Amor e Intrigas</b><span>Novela · 2007</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/fzbPQTchpNfeWlckxk0STVAILCx.jpg" referrerpolicy="no-referrer" alt="Pôster de Vidas Opostas" loading="lazy"><figcaption><b>Vidas Opostas</b><span>Novela · 2006</span></figcaption></figure></div></div>
+      <div class="prow"><div class="ptrack" data-speed="1.56" data-hover="0.75"><figure class="pcard top" style="--i:0"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/kZtYlwXBbTYuC177PeAQXKOyCBz.jpg" referrerpolicy="no-referrer" alt="Pôster de Ben-Hur: A Série" loading="lazy"><figcaption><b>Ben-Hur: A Série</b><span>Série · 2026</span></figcaption></figure><figure class="pcard top" style="--i:1"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/AbacRmw60119iQEiDf0dfseVDuk.jpg" referrerpolicy="no-referrer" alt="Pôster de Brasil 70: A Saga do Tri" loading="lazy"><figcaption><b>Brasil 70: A Saga do Tri</b><span>Minissérie · 2026</span></figcaption></figure><figure class="pcard top" style="--i:2"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/51PSm1PXoRAhvfNc6VPHsIXmr2D.jpg" referrerpolicy="no-referrer" alt="Pôster de Guerreiros do Sol" loading="lazy"><figcaption><b>Guerreiros do Sol</b><span>Novela · 2025</span></figcaption></figure><figure class="pcard top" style="--i:3"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/fcL3OMQQfieDx1RZx50zjtuRq5.jpg" referrerpolicy="no-referrer" alt="Pôster de O Shaolin do Sertão 2" loading="lazy"><figcaption><b>O Shaolin do Sertão 2</b><span>Filme · 2026</span></figcaption></figure><figure class="pcard top" style="--i:4"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/dTCJZpYurHxPbipqDw9NVL43QG5.jpg" referrerpolicy="no-referrer" alt="Pôster de Camisas Negras" loading="lazy"><figcaption><b>Camisas Negras</b><span>Filme · 2026</span></figcaption></figure><figure class="pcard top" style="--i:5"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/sfisKhq7gMadGapvyj6T3sj4zE6.jpg" referrerpolicy="no-referrer" alt="Pôster de Verão da Lata" loading="lazy"><figcaption><b>Verão da Lata</b><span>Filme · 2026</span></figcaption></figure><figure class="pcard" style="--i:6"><img loading="lazy" decoding="async" src="https://images.justwatch.com/poster/319893685/s718/luccas-e-gi-em-dinossauros.jpg" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()" alt="Pôster de Luccas e Gi em: Dinossauros" loading="lazy"><figcaption><b>Luccas e Gi em: Dinossauros</b><span>Filme · 2024</span></figcaption></figure><figure class="pcard" style="--i:7"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/4I7zrtDSbjuaxeIz9dNCsKgsZA.jpg" referrerpolicy="no-referrer" alt="Pôster de A Dona do Pedaço" loading="lazy"><figcaption><b>A Dona do Pedaço</b><span>Novela · 2019</span></figcaption></figure><figure class="pcard" style="--i:8"><img loading="lazy" decoding="async" src="assets/producoes/quanto-mais-vida-melhor.jpg" alt="Pôster de Quanto Mais Vida, Melhor!" loading="lazy"><figcaption><b>Quanto Mais Vida, Melhor!</b><span>Novela · 2021</span></figcaption></figure><figure class="pcard" style="--i:8"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/eDiqQFhJxnuAyPjdHRpOyt59XOI.jpg" referrerpolicy="no-referrer" alt="Pôster de Segundo Sol" loading="lazy"><figcaption><b>Segundo Sol</b><span>Novela · 2018</span></figcaption></figure><figure class="pcard" style="--i:9"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/ixgnqO8xhFMb1zr8RRFsyeZ9CdD.jpg" referrerpolicy="no-referrer" alt="Pôster de Mar do Sertão" loading="lazy"><figcaption><b>Mar do Sertão</b><span>Novela · 2022</span></figcaption></figure><figure class="pcard" style="--i:10"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/hCSH5KvSqShWXhFiXr88wtJXwlO.jpg" referrerpolicy="no-referrer" alt="Pôster de Elas por Elas" loading="lazy"><figcaption><b>Elas por Elas</b><span>Novela · 2023</span></figcaption></figure><figure class="pcard" style="--i:11"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/fTWR6TfS5YADlpBxeaVjgvWFwHk.jpg" referrerpolicy="no-referrer" alt="Pôster de Tá no Ar: a TV na TV" loading="lazy"><figcaption><b>Tá no Ar: a TV na TV</b><span>Programa de humor · 2014–2019</span></figcaption></figure><figure class="pcard" style="--i:12"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/ixXtz4lS0iBQWtlFHNuosors1IE.jpg" referrerpolicy="no-referrer" alt="Pôster de Malhação: Viva a Diferença" loading="lazy"><figcaption><b>Malhação: Viva a Diferença</b><span>Novela · 2017</span></figcaption></figure><figure class="pcard" style="--i:13"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/5sWqEJSGfLq6ssXFexDAB5PdopR.jpg" referrerpolicy="no-referrer" alt="Pôster de Rei Davi" loading="lazy"><figcaption><b>Rei Davi</b><span>Minissérie · 2012</span></figcaption></figure><figure class="pcard" style="--i:13"><img loading="lazy" decoding="async" src="assets/producoes/milagres-de-jesus.jpg" alt="Pôster de Milagres de Jesus" loading="lazy"><figcaption><b>Milagres de Jesus</b><span>Série · Record</span></figcaption></figure><figure class="pcard" style="--i:14"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/d1LMDMf5fdtiYvjNCJXnOs6kH6g.jpg" referrerpolicy="no-referrer" alt="Pôster de Balacobaco" loading="lazy"><figcaption><b>Balacobaco</b><span>Novela · 2012</span></figcaption></figure><figure class="pcard" style="--i:15"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/38M0eEKfpZvtckmr3sry8UCUxHx.jpg" referrerpolicy="no-referrer" alt="Pôster de A Lei e o Crime" loading="lazy"><figcaption><b>A Lei e o Crime</b><span>Série · 2009</span></figcaption></figure><figure class="pcard" style="--i:16"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/9AL657C8Ou2u9Xh1CH2VKJU3jqN.jpg" referrerpolicy="no-referrer" alt="Pôster de Bela, a Feia" loading="lazy"><figcaption><b>Bela, a Feia</b><span>Novela · 2009</span></figcaption></figure><figure class="pcard" style="--i:17"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/74Y6IWQpjbDnCvNwbQvCJfkJY2b.jpg" referrerpolicy="no-referrer" alt="Pôster de Os Mutantes: Caminhos do Coração" loading="lazy"><figcaption><b>Os Mutantes: Caminhos do Coração</b><span>Novela · 2008</span></figcaption></figure><figure class="pcard" style="--i:18"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/xqaF54KjV9DR6aIWmNF1ADQMUht.jpg" referrerpolicy="no-referrer" alt="Pôster de Amor e Intrigas" loading="lazy"><figcaption><b>Amor e Intrigas</b><span>Novela · 2007</span></figcaption></figure><figure class="pcard" style="--i:19"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/fzbPQTchpNfeWlckxk0STVAILCx.jpg" referrerpolicy="no-referrer" alt="Pôster de Vidas Opostas" loading="lazy"><figcaption><b>Vidas Opostas</b><span>Novela · 2006</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/kZtYlwXBbTYuC177PeAQXKOyCBz.jpg" referrerpolicy="no-referrer" alt="Pôster de Ben-Hur: A Série" loading="lazy"><figcaption><b>Ben-Hur: A Série</b><span>Série · 2026</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/AbacRmw60119iQEiDf0dfseVDuk.jpg" referrerpolicy="no-referrer" alt="Pôster de Brasil 70: A Saga do Tri" loading="lazy"><figcaption><b>Brasil 70: A Saga do Tri</b><span>Minissérie · 2026</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/51PSm1PXoRAhvfNc6VPHsIXmr2D.jpg" referrerpolicy="no-referrer" alt="Pôster de Guerreiros do Sol" loading="lazy"><figcaption><b>Guerreiros do Sol</b><span>Novela · 2025</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/fcL3OMQQfieDx1RZx50zjtuRq5.jpg" referrerpolicy="no-referrer" alt="Pôster de O Shaolin do Sertão 2" loading="lazy"><figcaption><b>O Shaolin do Sertão 2</b><span>Filme · 2026</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/dTCJZpYurHxPbipqDw9NVL43QG5.jpg" referrerpolicy="no-referrer" alt="Pôster de Camisas Negras" loading="lazy"><figcaption><b>Camisas Negras</b><span>Filme · 2026</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/sfisKhq7gMadGapvyj6T3sj4zE6.jpg" referrerpolicy="no-referrer" alt="Pôster de Verão da Lata" loading="lazy"><figcaption><b>Verão da Lata</b><span>Filme · 2026</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://images.justwatch.com/poster/319893685/s718/luccas-e-gi-em-dinossauros.jpg" referrerpolicy="no-referrer" onerror="this.closest('figure').remove()" alt="Pôster de Luccas e Gi em: Dinossauros" loading="lazy"><figcaption><b>Luccas e Gi em: Dinossauros</b><span>Filme · 2024</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/4I7zrtDSbjuaxeIz9dNCsKgsZA.jpg" referrerpolicy="no-referrer" alt="Pôster de A Dona do Pedaço" loading="lazy"><figcaption><b>A Dona do Pedaço</b><span>Novela · 2019</span></figcaption></figure><figure class="pcard" style="--i:8"><img loading="lazy" decoding="async" src="assets/producoes/quanto-mais-vida-melhor.jpg" alt="Pôster de Quanto Mais Vida, Melhor!" loading="lazy"><figcaption><b>Quanto Mais Vida, Melhor!</b><span>Novela · 2021</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/eDiqQFhJxnuAyPjdHRpOyt59XOI.jpg" referrerpolicy="no-referrer" alt="Pôster de Segundo Sol" loading="lazy"><figcaption><b>Segundo Sol</b><span>Novela · 2018</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/ixgnqO8xhFMb1zr8RRFsyeZ9CdD.jpg" referrerpolicy="no-referrer" alt="Pôster de Mar do Sertão" loading="lazy"><figcaption><b>Mar do Sertão</b><span>Novela · 2022</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/hCSH5KvSqShWXhFiXr88wtJXwlO.jpg" referrerpolicy="no-referrer" alt="Pôster de Elas por Elas" loading="lazy"><figcaption><b>Elas por Elas</b><span>Novela · 2023</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/fTWR6TfS5YADlpBxeaVjgvWFwHk.jpg" referrerpolicy="no-referrer" alt="Pôster de Tá no Ar: a TV na TV" loading="lazy"><figcaption><b>Tá no Ar: a TV na TV</b><span>Programa de humor · 2014–2019</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/ixXtz4lS0iBQWtlFHNuosors1IE.jpg" referrerpolicy="no-referrer" alt="Pôster de Malhação: Viva a Diferença" loading="lazy"><figcaption><b>Malhação: Viva a Diferença</b><span>Novela · 2017</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/5sWqEJSGfLq6ssXFexDAB5PdopR.jpg" referrerpolicy="no-referrer" alt="Pôster de Rei Davi" loading="lazy"><figcaption><b>Rei Davi</b><span>Minissérie · 2012</span></figcaption></figure><figure class="pcard" style="--i:13"><img loading="lazy" decoding="async" src="assets/producoes/milagres-de-jesus.jpg" alt="Pôster de Milagres de Jesus" loading="lazy"><figcaption><b>Milagres de Jesus</b><span>Série · Record</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/d1LMDMf5fdtiYvjNCJXnOs6kH6g.jpg" referrerpolicy="no-referrer" alt="Pôster de Balacobaco" loading="lazy"><figcaption><b>Balacobaco</b><span>Novela · 2012</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/38M0eEKfpZvtckmr3sry8UCUxHx.jpg" referrerpolicy="no-referrer" alt="Pôster de A Lei e o Crime" loading="lazy"><figcaption><b>A Lei e o Crime</b><span>Série · 2009</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/9AL657C8Ou2u9Xh1CH2VKJU3jqN.jpg" referrerpolicy="no-referrer" alt="Pôster de Bela, a Feia" loading="lazy"><figcaption><b>Bela, a Feia</b><span>Novela · 2009</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/74Y6IWQpjbDnCvNwbQvCJfkJY2b.jpg" referrerpolicy="no-referrer" alt="Pôster de Os Mutantes: Caminhos do Coração" loading="lazy"><figcaption><b>Os Mutantes: Caminhos do Coração</b><span>Novela · 2008</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/xqaF54KjV9DR6aIWmNF1ADQMUht.jpg" referrerpolicy="no-referrer" alt="Pôster de Amor e Intrigas" loading="lazy"><figcaption><b>Amor e Intrigas</b><span>Novela · 2007</span></figcaption></figure><figure class="pcard" aria-hidden="true"><img loading="lazy" decoding="async" src="https://image.tmdb.org/t/p/w342/fzbPQTchpNfeWlckxk0STVAILCx.jpg" referrerpolicy="no-referrer" alt="Pôster de Vidas Opostas" loading="lazy"><figcaption><b>Vidas Opostas</b><span>Novela · 2006</span></figcaption></figure></div></div>
     </div>
     <div class="container">
       <p class="fine" style="margin-top:18px">Pôsteres de divulgação das respectivas produtoras e distribuidoras, via <a href="https://www.themoviedb.org/" style="text-decoration:underline">TMDB</a>.</p>
+    </div>
+  </section>
+  <section class="blk" id="professores">
+    <div class="container">
+      <div class="head"><span class="eyebrow">Quem ensina</span><h2>Um professor para cada ferramenta</h2><p>As aulas seguem o fluxo que a gente usa no estúdio, com os mesmos atalhos, nomes de node e cuidados de entrega.</p></div>
+      <div class="profs">
+        <div class="prof">
+          <div class="foto" data-foto="assets/professores/mauricio.jpg">M</div>
+          <div><h3>Mauricio</h3><div class="cargo">Professor do Curso de Nuke · compositor sênior</div>
+            <p>Ensina Nuke do jeito que usa no dia a dia de produção, do primeiro node à entrega do plano.</p>
+            <div class="studios"><span>Quanto Mais Vida, Melhor!</span><span>Milagres de Jesus</span></div></div>
+        </div>
+        <div class="prof fl">
+          <div class="foto" data-foto="assets/professores/allan.jpg">A</div>
+          <div><h3>Allan Branco</h3><div class="cargo">Professor do Curso de Flame · compositor sênior</div>
+            <p>Já trabalhou em algumas das maiores casas de produção do país, na TV aberta, no cinema e na publicidade.</p>
+            <div class="studios"><span>Record</span><span>Globo</span><span>Cara de Cão</span><span>O2 Filmes</span></div></div>
+        </div>
+      </div>
     </div>
   </section>
   <section class="blk" style="border-top:0;padding-top:72px">
@@ -289,6 +349,37 @@ footer .tm{display:block;width:100%;font-size:12px;color:var(--muted);opacity:.7
         <div class="step"><span class="num">01</span><h3>Assista</h3><p>A aula mostra o plano sendo resolvido do começo ao fim, node por node, explicando o porquê de cada escolha.</p></div>
         <div class="step"><span class="num">02</span><h3>Refaça</h3><p>Baixe o footage, o script .nk da aula e o resultado de referência. Refaça sozinho e compare com o original.</p></div>
         <div class="step"><span class="num">03</span><h3>Envie</h3><p>Mande o seu render pela área do aluno e receba comentário do professor sobre o que ajustar.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="blk" id="gratis">
+    <div class="container gratis">
+      <div>
+        <div class="head"><span class="eyebrow">Para os ansiosos · grátis</span><h2>Comece no Nuke antes das matrículas abrirem</h2><p>As 4 primeiras aulas do Curso de Nuke são grátis, com os arquivos de exercício. Em poucos dias você faz o seu primeiro apagamento e a sua primeira troca de tela.</p></div>
+        <div class="aulas">
+          <div><b>01</b><strong>Como instalar o Nuke</strong><span>A conta na Foundry e o Nuke Non-Commercial, grátis para estudo</span></div>
+          <div><b>02</b><strong>Iniciando o Nuke</strong><span>Node Graph, Viewer e Properties, ligar nodes e salvar versões</span></div>
+          <div><b>03</b><strong>Primeiro apagamento</strong><span>Trackear o plano e sumir com um objeto usando clean plate e RotoPaint</span></div>
+          <div><b>04</b><strong>Primeira tela</strong><span>Colocar uma imagem nova dentro de uma tela que se mexe</span></div>
+        </div>
+      </div>
+      <div class="lista" id="lista">
+        <h3>Quero as 4 aulas grátis</h3>
+        <p class="fine">As aulas estão na reta final de edição. Entre na lista e receba o acesso por e-mail assim que forem liberadas.</p>
+        <form id="listaForm" novalidate>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <label>Seu nome<input type="text" name="nome" autocomplete="given-name" required maxlength="120"></label>
+            <label>Seu e-mail<input type="email" name="email" autocomplete="email" required maxlength="200"></label>
+            <label>Você hoje
+              <select name="perfil"><option value="">Escolha uma opção</option><option value="iniciante">Nunca abri o Nuke</option><option value="editor-motion">Edito vídeo ou faço motion</option><option value="ja-usa-nuke">Já uso o Nuke</option></select></label>
+            <label class="ok-box"><input type="checkbox" name="aceita" required><span>Quero receber as aulas e as novidades da vfxstudio por e-mail. Posso sair da lista quando quiser.</span></label>
+            <button class="btn btn-primary btn-block" type="submit">Quero as 4 aulas grátis</button>
+            <p class="msg" id="listaMsg" role="status" aria-live="polite"></p>
+            <p class="fine">Grátis e sem cartão. Seus dados ficam só com a vfxstudio.</p>
+          </div>
+        </form>
+        <div class="feito-txt"><b style="font-size:19px">Pronto, você está na lista.</b><span style="color:var(--muted)">Assim que as aulas forem liberadas, o acesso chega no seu e-mail. Se não aparecer, olhe a aba Promoções ou o spam.</span></div>
       </div>
     </div>
   </section>
@@ -343,7 +434,7 @@ footer .tm{display:block;width:100%;font-size:12px;color:var(--muted);opacity:.7
   <div class="ticker rev" aria-hidden="true"><div class="track"><span>Assista</span><span>refaça</span><span>Envie</span><span>receba comentário</span><span>Assista</span><span>refaça</span><span>Envie</span><span>receba comentário</span><span>Assista</span><span>refaça</span><span>Envie</span><span>receba comentário</span><span>Assista</span><span>refaça</span><span>Envie</span><span>receba comentário</span></div></div>
   <section class="blk" id="precos">
     <div class="container">
-      <div class="head"><span class="eyebrow" style="color:var(--soft)">Assinatura</span><h2>Um curso que prepara você <em>para o mercado</em></h2><p>Já nas primeiras aulas você aprende técnicas usadas em cinema e em grandes estúdios: tracking, clean plate, keying e integração. A assinatura dá acesso aos dois cursos, Nuke e Flame, e no anual você paga menos por mês.</p><p class="seniors"><b>Quem ensina:</b> dois profissionais seniores de VFX, que trabalham em grandes empresas e levam para as aulas o fluxo de produção de verdade.</p></div>
+      <div class="head"><span class="eyebrow" style="color:var(--soft)">Assinatura</span><h2>Um curso que prepara você <em>para o mercado</em></h2><p>Já nas primeiras aulas você aprende técnicas usadas em cinema e em grandes estúdios: tracking, clean plate, keying e integração. A assinatura dá acesso aos dois cursos, Nuke e Flame, e no anual você paga menos por mês.</p><p class="seniors"><b>Quem ensina:</b> dois compositores seniores que trabalham em grandes produções da TV e do cinema. <a href="#professores" style="text-decoration:underline">Conheça os professores</a></p></div>
       <div class="prank" id="prank" role="status" aria-live="polite">
         <div class="run" aria-hidden="true"><span class="lbl">⏱ Desconto relâmpago acaba em</span><span class="clock" id="pclock">00:04:59</span></div>
         <div class="pfinal"><b>Brincadeira 😄 Aqui não tem contador nem desconto de mentira.</b><span>R$ 117 por mês, ou R$ 77 no anual, já é o preço final para construir uma carreira de sucesso.</span></div>
@@ -363,7 +454,7 @@ footer .tm{display:block;width:100%;font-size:12px;color:var(--muted);opacity:.7
           <button class="btn btn-ghost btn-block" data-plan="mensal">Assinar o mensal</button>
         </div>
         <div class="plan best">
-          <div class="plan-top"><h3>Anual</h3><span class="tag acc">Economize R$ 480 · 34%</span></div>
+          <div class="plan-top"><h3>Anual</h3><span class="tag rec">Recomendado · economize 34%</span></div>
           <div class="price"><b>R$ 77</b><span>/mês</span></div>
           <p class="sub">R$ 924 cobrados uma vez por ano, em vez de R$ 1.404 no mensal.</p>
           <ul>
@@ -381,7 +472,7 @@ footer .tm{display:block;width:100%;font-size:12px;color:var(--muted);opacity:.7
         <div class="cbig"><div><strong>R$ 6.605</strong><small>média de um curso de Nuke lá fora</small></div><div><strong>R$ 924</strong><small>um ano inteiro de vfxstudio, no plano anual</small></div></div>
         <p class="cnote">Preços cheios (sem promoção) publicados nos sites das escolas, consultados em 25/11/2026: US$ 499, US$ 798 e US$ 2.086 (este com taxa de matrícula). Convertidos pelo dólar PTAX de 24/11/2026, R$ 5,8573, sem IOF. Cada escola inclui coisas diferentes, como mentoria ao vivo ou aulas presenciais, então a comparação é só de preço.</p>
       </div>
-      <p class="guarantee">Garantia de 7 dias: se não for o que você esperava, peça o reembolso dentro desse prazo.</p>
+      <p class="guarantee">Antes de pagar, faça as <a href="#gratis" style="text-decoration:underline">4 primeiras aulas grátis</a>. E depois de assinar, você ainda tem 7 dias de garantia: se não for o que esperava, peça o reembolso dentro desse prazo.</p>
     </div>
   </section>
 
@@ -394,6 +485,8 @@ footer .tm{display:block;width:100%;font-size:12px;color:var(--muted);opacity:.7
         <details><summary>Que computador eu preciso?</summary><p>Um computador que rode o Nuke. Os materiais das aulas incluem footage em alta resolução, então reserve espaço em disco para os arquivos dos exercícios.</p></details>
         <details><summary>Como funciona a correção dos exercícios?</summary><p>Na página de cada exercício você envia o seu render em .mov ou .mp4. O professor assiste e responde com comentários sobre o que ajustar.</p></details>
         <details><summary>Quando sai o curso de Flame?</summary><p>O curso de Flame é separado do de Nuke e está em gravação. Ele já está incluído na assinatura: quando for publicado, aparece na sua área do aluno sem pagar a mais.</p></details>
+        <details><summary>Posso testar antes de pagar?</summary><p>Pode. As 4 primeiras aulas do Curso de Nuke são grátis, com os arquivos de exercício. <a href="#gratis" style="text-decoration:underline">Entre na lista</a> e receba o acesso por e-mail.</p></details>
+        <details><summary>Posso cancelar o plano mensal quando quiser?</summary><p>Pode. Você cancela a renovação em Minha conta, sem multa, e o acesso continua até o fim do mês que já foi pago.</p></details>
         <details><summary>Qual a diferença entre o mensal e o anual?</summary><p>O conteúdo é o mesmo. No anual você paga R$ 924 de uma vez, o que dá R$ 77 por mês, contra R$ 117 por mês no mensal (cerca de 34% a menos).</p></details>
       </div>
     </div>
@@ -403,7 +496,7 @@ footer .tm{display:block;width:100%;font-size:12px;color:var(--muted);opacity:.7
     <div class="container">
       <span class="mao" style="font-size:20px">o primeiro plano é o mais difícil ↓</span>
       <h2 style="margin-top:14px">Abra o Nuke e comece hoje.</h2>
-      <div class="ctas"><a class="btn btn-primary" href="#precos">Ver planos</a><a class="btn btn-ghost" href="login.html">Já sou aluno</a></div>
+      <div class="ctas"><a class="btn btn-primary" href="#gratis">Quero as 4 aulas grátis</a><a class="btn btn-ghost" href="#precos">Ver planos</a></div>
     </div>
   </section>
 </main>
@@ -442,7 +535,7 @@ document.querySelectorAll('[data-plan]').forEach(b=>b.addEventListener('click',(
   if(dlg.showModal) dlg.showModal();
 }));
 </script>
-<script>window.FX={glass:'.step,.mod,.plan,dialog,.fx-st',glow:'.btn-ghost,.frame',tilt:'.step,.mod,.plan,.fx-st',reveal:'.pmarquee,.fx-st,.head,.step,.mod,.who>div,.plan,.faq details,.frame,.reel h2,.final .container>*,.guarantee',words:'.hero h1'};</script>
+<script>window.FX={glass:'.step,.mod,.plan,dialog,.fx-st',glow:'.btn-ghost,.frame',tilt:'.step,.mod,.plan,.fx-st',reveal:'.pmarquee,.fx-st,.head,.step,.mod,.who>div,.plan,.faq details,.frame,.prof,.lista,.gratis .aulas div,.reel h2,.final .container>*,.guarantee',words:'.hero h1'};</script>
 <script>/* produções: as de maior peso entram primeiro, com brilho, e a faixa só começa a andar depois */
 (function(){ const m=document.querySelector('.pmarquee'); if(!m||matchMedia('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)) return;
   m.classList.add('js');
@@ -497,5 +590,34 @@ document.querySelectorAll('[data-plan]').forEach(b=>b.addEventListener('click',(
 })();</script>
 <script src="assets/emblemas.js?v=6"></script>
 <script>document.querySelectorAll('[data-emb]').forEach(e=>{ const t=document.createElement('template'); t.innerHTML=FosEmblema(e.dataset.emb,+e.dataset.s||40,e.className); e.replaceWith(t.content.firstChild); });</script>
+<script>/* lista de espera das 4 aulas grátis + fotos dos professores (aparecem quando o arquivo existir) */
+(function(){
+  document.querySelectorAll('.prof .foto[data-foto]').forEach(function(el){
+    var img=new Image(); img.alt=''; img.onload=function(){ el.textContent=''; el.appendChild(img); }; img.src=el.dataset.foto;
+  });
+  var f=document.getElementById('listaForm'); if(!f) return;
+  var box=document.getElementById('lista'), msg=document.getElementById('listaMsg');
+  function porEmail(nome,email,perfil){
+    var corpo='Quero receber as 4 aulas grátis do Curso de Nuke.\n\nNome: '+nome+'\nE-mail: '+email+'\nPerfil: '+(f.perfil.selectedOptions[0]?f.perfil.selectedOptions[0].text:'')+'\n\nAceito receber as aulas e as novidades da vfxstudio por e-mail.';
+    location.href='mailto:contato@vfxstudio.com.br?subject='+encodeURIComponent('Quero as 4 aulas grátis')+'&body='+encodeURIComponent(corpo);
+    msg.className='msg'; msg.textContent='Abrimos o seu programa de e-mail com tudo preenchido. É só enviar.';
+  }
+  f.addEventListener('submit',async function(e){
+    e.preventDefault(); msg.className='msg'; msg.textContent='';
+    var nome=f.nome.value.trim(), email=f.email.value.trim();
+    if(nome.length<2){ msg.className='msg err'; msg.textContent='Digite seu nome.'; f.nome.focus(); return; }
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)){ msg.className='msg err'; msg.textContent='Confira o seu e-mail.'; f.email.focus(); return; }
+    if(!f.aceita.checked){ msg.className='msg err'; msg.textContent='Marque a caixa para receber as aulas por e-mail.'; return; }
+    var bt=f.querySelector('button'); bt.disabled=true; bt.textContent='Enviando…';
+    try{
+      var r=await fetch('/api/lista-espera',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({nome:nome,email:email,perfil:f.perfil.value||null,aceitaEmails:true,origem:new URLSearchParams(location.search).get('origem')||'home'})});
+      var d=await r.json().catch(function(){return {};});
+      if(!d.ok&&!d.erro){ porEmail(nome,email,f.perfil.value); return; } /* site sem a API (versão estática): manda por e-mail */
+      if(!r.ok) throw new Error(d.erro||'Não deu para salvar agora. Tente de novo em instantes.');
+      box.classList.add('feito');
+    }catch(err){ msg.className='msg err'; msg.textContent=err.message||'Não deu para salvar agora. Tente de novo em instantes.'; }
+    finally{ bt.disabled=false; bt.textContent='Quero as 4 aulas grátis'; }
+  });
+})();</script>
 </body>
 </html>
